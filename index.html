@@ -2882,6 +2882,18 @@ function renderSheet() {
 }
 
 /* ================= 動作詳情 ================= */
+// 動作步驟的中文翻譯（自己網站上的檔案，跟動作 id 對應；沒有的動作顯示英文原文）
+let STEPS_ZH = null, STEPSP = null;
+function loadStepsZh() {
+  if (STEPSP) return STEPSP;
+  STEPSP = fetch('steps-zh.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(o => {
+    STEPS_ZH = {};
+    if (o && typeof o === 'object') for (const k of Object.keys(o)) {
+      if (/^[\w-]{1,120}$/.test(k) && Array.isArray(o[k])) STEPS_ZH[k] = o[k].slice(0, 30).map(t => cStr(t, 1000));
+    }
+  });
+  return STEPSP;
+}
 function openDetail(ctx) {
   detailCtx = ctx;
   renderDetail();
@@ -2889,6 +2901,7 @@ function openDetail(ctx) {
   $('#dt-body').scrollTop = 0;
   // 內建動作的步驟說明來自線上資料庫
   if (!DB) loadDB().then(() => detailCtx === ctx && renderDetail()).catch(() => {});
+  if (!STEPS_ZH) loadStepsZh().then(() => detailCtx === ctx && renderDetail()).catch(() => {});
 }
 function renderDetail() {
   const c = detailCtx; if (!c) return;
@@ -3006,9 +3019,11 @@ function renderExDetail(c) {
     action = have ? `<button class="btn big" disabled>✓ 已在動作庫：${esc(have.name)}</button>`
       : `<button class="btn primary big" data-act="dbAdd" data-id="${esc(e.db)}">加入我的動作庫</button>`;
   }
+  const zhSteps = info && STEPS_ZH && STEPS_ZH[info.db || info.id];
+  const useZh = !!(zhSteps && info.steps.length && zhSteps.length === info.steps.length);
   const steps = info && info.steps.length
-    ? `<div class="card mt2" data-key="dt:steps"><button class="card-h" data-act="toggle"><span class="t">動作步驟<span class="tag">英文原文</span></span>${svgChev}</button>
-       <div class="card-b"><ol class="steps">${info.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div></div>` : '';
+    ? `<div class="card mt2" data-key="dt:steps"><button class="card-h" data-act="toggle"><span class="t">動作步驟${useZh ? '' : '<span class="tag">英文原文</span>'}</span>${svgChev}</button>
+       <div class="card-b"><ol class="steps">${(useZh ? zhSteps : info.steps).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div></div>` : '';
   $('#detail .hd b').textContent = c.kind === 'ex' ? e.part : '動作資料庫';
   $('#dt-body').innerHTML = `${media}
     <h2 class="dt">${esc(e.name)}</h2>
