@@ -137,6 +137,7 @@ body.drag-on{user-select:none;-webkit-user-select:none}
 .selbar-b b i{font-style:normal;color:var(--acc);margin:0 6px}
 .selbar-b small{font-size:12px;color:var(--muted)}
 .selbar-b button:active{border-color:var(--acc);background:var(--acc-soft)}
+.row.m3 .btn{font-size:14px;padding:0 6px;white-space:nowrap}
 .day-links{display:flex;flex-direction:column;align-items:center;margin:8px 0 4px}.day-links>button{padding:11px 12px;font-size:14px;color:var(--muted)}
 .del-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 4px;padding:12px;font-size:14px;color:var(--hard);opacity:.85}
 .day-links .del-all{width:auto;margin:0;color:var(--hard)}
@@ -3155,7 +3156,7 @@ function daySummaryHTML(date, edit) {
     </div>`;
   }).join('');
   if (!ids.length) h += '<div class="card"><div class="empty" style="padding:22px 16px 24px"><img class="pic" src="mascot/s-c2.png" alt="" width="150">這天沒有訓練紀錄</div></div>';
-  else if (edit && logs.length) h += DE.mode === 'sel' ? '' : `<div class="day-links"><button data-act="selMode">單位記錯了？選取多組一次改單位</button><button class="del-all" data-act="dayDelAll">${svgTrash}刪除這天全部 ${logs.length} 組</button></div>`;
+  else if (edit && logs.length) h += DE.mode === 'sel' ? '' : `<div class="day-links"><button class="del-all" data-act="dayDelAll">${svgTrash}刪除這天全部 ${logs.length} 組</button></div>`;
 
   return h;
 }
@@ -3279,8 +3280,9 @@ function qtResolve(it) {
 }
 function qtHTML() {
   // 點日期後先選補記方式：打字，或從動作庫挑動作再逐組輸入
-  const menu = `<div class="row" style="margin-bottom:12px"><button class="btn ${QT.open ? 'primary' : ''}" data-act="qtOpen">文字補記</button>
-    <button class="btn" data-act="dayPick">從動作庫選擇</button></div>`;
+  const menu = `<div class="row m3" style="margin-bottom:12px"><button class="btn ${QT.open ? 'primary' : ''}" data-act="qtOpen">文字補記</button>
+    <button class="btn" data-act="dayPick">從動作庫選擇</button>${dayLogs(detailCtx.date).length ? `
+    <button class="btn" data-act="selMode">改單位</button>` : ''}</div>`;
   if (!QT.open) return gymPickHTML(detailCtx.date) + menu;
   const items = QT.items || [];
   const rows = items.map((it, i) => {
